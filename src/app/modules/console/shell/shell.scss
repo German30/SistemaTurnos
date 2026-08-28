@@ -1,0 +1,319 @@
+:host {
+  display: block;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+@media (max-width: 960px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- riel -- */
+.riel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+.riel-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--bar-h);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.riel-placa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  background: var(--area);
+  color: #fff;
+  flex: none;
+}
+.riel-placa svg {
+  width: 18px;
+  height: 18px;
+}
+.riel-nombre {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.riel-cerrar {
+  margin-left: auto;
+  display: none;
+}
+
+.riel-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  border-left: 3px solid transparent;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.nav-item:hover {
+  background: var(--bg-inset);
+  color: var(--text);
+}
+.nav-item.activo {
+  background: var(--area-wash);
+  color: var(--area);
+  border-left-color: var(--area);
+}
+.nav-item.activo app-icon {
+  color: var(--area);
+}
+
+.riel-foot {
+  margin-top: auto;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.riel-scrim {
+  display: none;
+}
+
+/* --------------------------------------------------------------- marco -- */
+.marco {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.barra {
+  position: sticky;
+  top: 0;
+  /* Sobre el contenido desplazable; el menú de cuenta cuelga de acá. */
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--bar-h);
+  padding: 0 18px;
+  background: color-mix(in srgb, var(--bg-base) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.barra-menu {
+  display: none;
+}
+.barra-spacer {
+  flex: 1;
+}
+
+.contexto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contexto-sel {
+  width: auto;
+}
+.contexto-sel .select {
+  width: auto;
+  min-width: 150px;
+  height: 36px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .contexto-sel .select {
+    min-width: 118px;
+  }
+}
+
+.barra-reloj {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  .barra-reloj {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- cuenta -- */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--r-sm);
+  background: var(--area-wash);
+  border: 1px solid color-mix(in srgb, var(--area) 40%, transparent);
+  color: var(--area);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.cuenta {
+  position: relative;
+}
+.cuenta-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--r-sm);
+  color: var(--text);
+}
+.cuenta-trigger:hover {
+  background: var(--bg-inset);
+}
+.cuenta-id {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+}
+.cuenta-nombre {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+.cuenta-rol {
+  font-size: var(--fs-micro);
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+@media (max-width: 620px) {
+  .cuenta-id {
+    display: none;
+  }
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  width: 260px;
+  padding: 6px;
+  border-radius: var(--r-md);
+  background: var(--bg-overlay);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-pop);
+}
+.menu-head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 10px 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.menu-nombre {
+  font-weight: 700;
+}
+.menu-mail {
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.menu-item:hover {
+  background: var(--bg-inset);
+  color: var(--text);
+}
+.menu-item.peligro:hover {
+  background: var(--danger-wash);
+  color: var(--danger);
+}
+/* --------------------------------------------------------------- lienzo -- */
+.lienzo {
+  flex: 1;
+  min-width: 0;
+  padding: clamp(16px, 2.6vw, 30px);
+  outline: none;
+}
+
+/* ----------------------------------------------------------------- móvil -- */
+@media (max-width: 960px) {
+  .riel {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(280px, 84vw);
+    z-index: 60;
+    transform: translateX(-102%);
+    transition: transform var(--dur) var(--ease);
+  }
+  .rail-abierto .riel {
+    transform: none;
+  }
+  .rail-abierto .riel-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(12, 15, 19, 0.45);
+  }
+  .riel-cerrar {
+    display: inline-flex;
+  }
+  .barra-menu {
+    display: inline-flex;
+  }
+}
+@media (max-width: 560px) {
+  .contexto {
+    order: 3;
+    width: 100%;
+  }
+  .contexto-sel .select {
+    flex: 1;
+  }
+  .barra {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 14px;
+  }
+}

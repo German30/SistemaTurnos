@@ -1,0 +1,95 @@
+<div class="pagina">
+  <div class="pagina-head">
+    <div>
+      <h1>Tablero de sede</h1>
+      <p class="lede">
+        {{ ctx.clinic()?.name ?? 'Elegí una sede en la barra superior' }}
+        @if (summary()) {
+          · actualizado {{ fmtTime(summary()?.generatedAt) }}
+        }
+      </p>
+    </div>
+    <div class="acciones">
+      @if (ctx.clinicId() != null) {
+        <a
+          class="btn btn-secondary"
+          [routerLink]="['/sede', ctx.clinicId()]"
+          target="_blank"
+          rel="noopener"
+        >
+          <app-icon name="monitor" [size]="15" /> Abrir pantalla de sede
+        </a>
+      }
+      <button type="button" class="btn btn-secondary" (click)="reload()" [disabled]="loading()">
+        <app-icon name="refresh" [size]="15" /> Actualizar
+      </button>
+    </div>
+  </div>
+
+  @if (ctx.clinicId() == null) {
+    <div class="bloque">
+      <div class="vacio">
+        <app-icon name="building" [size]="30" />
+        <h4>Sin sede seleccionada</h4>
+        <p>Elegí una sede en la barra superior para ver su tablero en tiempo real.</p>
+      </div>
+    </div>
+  } @else {
+    <div class="tira">
+      <div class="tira-celda">
+        <span class="rotulo">En espera · toda la sede</span>
+        <span class="tira-valor">{{ totalWaiting() }}</span>
+      </div>
+      <div class="tira-celda">
+        <span class="rotulo">En atención</span>
+        <span class="tira-valor">{{ totalInProgress() }}</span>
+      </div>
+      <div class="tira-celda">
+        <span class="rotulo">Áreas activas</span>
+        <span class="tira-valor">{{ summary()?.departments?.length ?? 0 }}</span>
+      </div>
+    </div>
+
+    <div class="bloque">
+      <div class="bloque-head">
+        <span class="bloque-title"><app-icon name="board" /> Áreas</span>
+        <span class="rotulo">llamado más reciente por área</span>
+      </div>
+      <div class="bloque-body flush">
+        @if (loading() && !summary()) {
+          <div class="tablero-skel">
+            @for (i of [1, 2, 3, 4]; track i) { <div class="esqueleto" style="height: 58px"></div> }
+          </div>
+        } @else {
+          <ul class="tablero-lista">
+            @for (d of summary()?.departments ?? []; track d.departmentId) {
+              <li class="tablero-fila" [attr.data-area]="areaFor(d.departmentName, d.codePrefix)">
+                <span class="tablero-banda" aria-hidden="true"></span>
+                <span class="tablero-prefijo dato">{{ d.codePrefix }}</span>
+                <span class="tablero-nombre">{{ d.departmentName }}</span>
+                <span class="tablero-ultimo dato" [class.tenue]="!d.lastCalledCode">
+                  {{ d.lastCalledCode || '—' }}
+                </span>
+                <span class="tablero-cifras">
+                  <span class="chip"><app-icon name="queue" /> {{ d.waiting }} en espera</span>
+                  <span class="chip"><app-icon name="user" /> {{ d.inProgress }} en atención</span>
+                </span>
+                <a
+                  class="btn btn-ghost btn-icon btn-sm"
+                  [routerLink]="['/sala', d.departmentId]"
+                  target="_blank"
+                  rel="noopener"
+                  title="Abrir pantalla de sala"
+                >
+                  <app-icon name="monitor" [size]="15" />
+                </a>
+              </li>
+            } @empty {
+              <li class="tablero-vacio">Esta sede no tiene áreas cargadas.</li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+</div>

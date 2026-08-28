@@ -1,0 +1,177 @@
+<div class="acceso">
+  <!-- Izquierda: el directorio. Un tablero de señalización que dice qué es esto. -->
+  <section class="directorio" aria-labelledby="directorio-titulo">
+    <div class="logo">
+      <span class="logo-placa" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12h13M12 6l6 6-6 6" />
+        </svg>
+      </span>
+      <span class="logo-nombre">SistemaTurnos</span>
+    </div>
+
+    <h1 id="directorio-titulo">El recorrido del paciente, señalizado de punta a punta.</h1>
+    <p class="directorio-lede">
+      Check-in, motor de colas ponderado, derivaciones entre áreas, doble cola de
+      farmacia y pantallas de sala en tiempo real. Una sola consola para todo el
+      personal.
+    </p>
+
+    <div class="directorio-recorrido">
+      <span class="rotulo">Recorrido del paciente</span>
+      <ul class="directorio-tablero" role="list">
+        <li data-area="reception"><span class="tira-area"></span><b class="dato">REC</b> Recepción · Check-in</li>
+        <li data-area="medical"><span class="tira-area"></span><b class="dato">MED</b> Atención médica <app-icon name="arrowRight" [size]="17" /></li>
+        <li data-area="lab"><span class="tira-area"></span><b class="dato">LAB</b> Laboratorio <app-icon name="arrowRight" [size]="17" /></li>
+        <li data-area="pharmacy"><span class="tira-area"></span><b class="dato">FAR</b> Farmacia · Preparación y entrega</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Derecha: la tarea. -->
+  <section class="acceso-panel">
+    <button
+      type="button"
+      class="btn btn-ghost btn-icon tema-toggle"
+      (click)="theme.toggle()"
+      [attr.aria-label]="theme.isDark() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+    >
+      <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="17" />
+    </button>
+
+    <div class="acceso-form">
+      <div class="logo logo-compacta">
+        <span class="logo-placa" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h13M12 6l6 6-6 6" />
+          </svg>
+        </span>
+        <span class="logo-nombre">SistemaTurnos</span>
+      </div>
+
+      <h2>{{ mode() === 'login' ? 'Iniciá sesión' : 'Administrador inicial' }}</h2>
+      <p class="acceso-sub">
+        {{
+          mode() === 'login'
+            ? 'Usá las credenciales que te asignó la administración de la clínica.'
+            : 'Solo disponible mientras no exista ningún usuario. Se crea con rol Administración.'
+        }}
+      </p>
+
+      <form #f="ngForm" (ngSubmit)="submit(f)" novalidate>
+        @if (mode() === 'bootstrap') {
+          <div class="campo" [class.invalido]="nombre.invalid && nombre.touched">
+            <label class="campo-label" for="nombre">Nombre completo</label>
+            <div class="campo-marco">
+              <app-icon name="user" />
+              <input
+                class="input"
+                id="nombre"
+                name="fullName"
+                #nombre="ngModel"
+                [(ngModel)]="form.fullName"
+                required
+                autocomplete="name"
+                placeholder="Nombre y apellido"
+              />
+            </div>
+          </div>
+        }
+
+        <div class="campo" [class.invalido]="email.invalid && email.touched">
+          <label class="campo-label" for="email">Correo</label>
+          <div class="campo-marco">
+            <app-icon name="mail" />
+            <input
+              class="input"
+              type="email"
+              id="email"
+              name="email"
+              #email="ngModel"
+              [(ngModel)]="form.email"
+              required
+              email
+              autocomplete="username"
+              inputmode="email"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="nombre@clinica.com"
+            />
+          </div>
+          @if (email.invalid && email.touched) {
+            <p class="campo-error">
+              <app-icon name="alert" [size]="13" />
+              {{ email.errors?.['required'] ? 'Ingresá tu correo.' : 'El correo no tiene un formato válido.' }}
+            </p>
+          }
+        </div>
+
+        <div class="campo" [class.invalido]="pass.invalid && pass.touched">
+          <label class="campo-label" for="pass">Contraseña</label>
+          <div class="campo-marco">
+            <app-icon name="idCard" />
+            <input
+              class="input con-revelar"
+              [type]="showPass() ? 'text' : 'password'"
+              id="pass"
+              name="password"
+              #pass="ngModel"
+              [(ngModel)]="form.password"
+              required
+              [minlength]="mode() === 'bootstrap' ? 8 : null"
+              autocomplete="{{ mode() === 'bootstrap' ? 'new-password' : 'current-password' }}"
+              placeholder="{{ mode() === 'bootstrap' ? 'Al menos 8 caracteres' : 'Tu contraseña' }}"
+            />
+            <button
+              type="button"
+              class="revelar"
+              (click)="showPass.set(!showPass())"
+              [attr.aria-pressed]="showPass()"
+              [attr.aria-label]="showPass() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              {{ showPass() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          @if (pass.invalid && pass.touched) {
+            <p class="campo-error">
+              <app-icon name="alert" [size]="13" />
+              {{ pass.errors?.['minlength'] ? 'Mínimo 8 caracteres.' : 'Ingresá tu contraseña.' }}
+            </p>
+          }
+        </div>
+
+        @if (error()) {
+          <div class="alerta alerta-error" role="alert">
+            <app-icon name="alert" />
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="loading()">
+          @if (loading()) {
+            <span class="btn-spin" aria-hidden="true"></span>
+            {{ mode() === 'login' ? 'Verificando…' : 'Creando…' }}
+          } @else {
+            {{ mode() === 'login' ? 'Entrar a la consola' : 'Crear y entrar' }}
+            <app-icon name="arrowRight" [size]="16" />
+          }
+        </button>
+      </form>
+
+      <button type="button" class="acceso-cambiar" (click)="toggleMode()">
+        {{
+          mode() === 'login'
+            ? '¿Primera vez? Crear el administrador inicial'
+            : '← Volver a iniciar sesión'
+        }}
+      </button>
+
+      <p class="acceso-foot">
+        Uso interno de la clínica.
+        <span>© {{ year }} SistemaTurnos</span>
+      </p>
+    </div>
+  </section>
+</div>

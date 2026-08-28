@@ -1,0 +1,65 @@
+.tablero-lista {
+  list-style: none;
+}
+.tablero-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+}
+
+.tablero-fila {
+  display: grid;
+  grid-template-columns: 4px 52px minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px 13px 0;
+  border-bottom: 1px solid var(--line-faint);
+}
+.tablero-fila:last-child {
+  border-bottom: none;
+}
+.tablero-banda {
+  align-self: stretch;
+  background: var(--area);
+  border-radius: 0 2px 2px 0;
+}
+.tablero-prefijo {
+  font-weight: 700;
+  color: var(--area);
+}
+.tablero-nombre {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tablero-ultimo {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.tablero-cifras {
+  display: flex;
+  gap: 6px;
+}
+
+.tablero-vacio {
+  padding: 24px 16px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 860px) {
+  .tablero-fila {
+    grid-template-columns: 4px 44px minmax(0, 1fr) auto;
+    row-gap: 8px;
+  }
+  .tablero-ultimo {
+    grid-column: 2 / 4;
+  }
+  .tablero-cifras {
+    grid-column: 2 / -1;
+    flex-wrap: wrap;
+  }
+}

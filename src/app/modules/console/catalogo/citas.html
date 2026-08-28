@@ -1,0 +1,116 @@
+<div class="bloque">
+  <div class="bloque-head cat-toolbar">
+    <div class="campo-marco" style="width: auto">
+      <app-icon name="calendar" [size]="15" />
+      <input class="input" type="date" [(ngModel)]="date" (ngModelChange)="load()" style="width: auto" />
+    </div>
+    <button type="button" class="btn btn-primary" (click)="startCreate()">
+      <app-icon name="plus" [size]="15" /> Nueva cita
+    </button>
+  </div>
+
+  <div class="bloque-body flush">
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Fecha y hora</th>
+            <th>Área</th>
+            <th>Estado</th>
+            <th class="col-acciones"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            @for (i of [1, 2, 3]; track i) {
+              <tr><td colspan="5"><div class="esqueleto" style="height: 18px"></div></td></tr>
+            }
+          } @else {
+            @for (a of rows(); track a.id) {
+              <tr>
+                <td class="col-dato celda-fuerte">{{ a.code }}</td>
+                <td class="col-dato">{{ fmtDateTime(a.scheduledAt) }}</td>
+                <td class="muted">#{{ a.departmentId }}</td>
+                <td><span class="marca" [class]="statusMark[a.status]">{{ statusLabel[a.status] }}</span></td>
+                <td class="col-acciones">
+                  @if (a.status === 'Scheduled') {
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="cancel(a)">Cancelar</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5">
+                <div class="vacio">
+                  <app-icon name="calendar" [size]="26" />
+                  <h4>Sin citas</h4>
+                  <p>No hay citas agendadas para el {{ date }}.</p>
+                </div>
+              </td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@if (creating()) {
+  <div class="modal-scrim" (click)="cancelCreate()"></div>
+  <div class="modal-flotante bloque" role="dialog" aria-label="Nueva cita">
+    <div class="bloque-head">
+      <span class="bloque-title"><app-icon name="calendar" /> Nueva cita</span>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="cancelCreate()">
+        <app-icon name="close" [size]="15" />
+      </button>
+    </div>
+    <div class="bloque-body pila">
+      <p class="muted">Sede: <b>{{ ctx.clinic()?.name ?? '— elegí una sede en la barra —' }}</b></p>
+
+      <div class="campo cita-buscar">
+        <label class="campo-label">Paciente<span class="req">*</span></label>
+        <div class="campo-marco">
+          <app-icon name="search" [size]="15" />
+          <input
+            class="input"
+            [(ngModel)]="patientQuery"
+            (ngModelChange)="searchPatients()"
+            placeholder="Buscar por documento o nombre…"
+            spellcheck="false"
+          />
+        </div>
+        @if (patients().length) {
+          <ul class="cita-sugerencias">
+            @for (p of patients(); track p.id) {
+              <li><button type="button" (click)="pickPatient(p)">
+                <b>{{ p.lastName }}, {{ p.firstName }}</b>
+                <span class="dato tenue">{{ p.documentId }}</span>
+              </button></li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="campo">
+        <label class="campo-label">Área<span class="req">*</span></label>
+        <select class="select" [(ngModel)]="departmentId">
+          <option [ngValue]="null" disabled>Elegí el área</option>
+          @for (d of departments(); track d.id) {
+            <option [ngValue]="d.id">{{ d.name }} ({{ d.codePrefix }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label class="campo-label">Fecha y hora<span class="req">*</span></label>
+        <input class="input" type="datetime-local" [(ngModel)]="scheduledAt" />
+      </div>
+    </div>
+    <div class="bloque-foot">
+      <button type="button" class="btn btn-ghost" (click)="cancelCreate()">Cancelar</button>
+      <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving()">
+        @if (saving()) { <span class="btn-spin" aria-hidden="true"></span> Agendando… } @else { Agendar cita }
+      </button>
+    </div>
+  </div>
+}

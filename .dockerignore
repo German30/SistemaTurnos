@@ -1,0 +1,38 @@
+# Dependencias y artefactos: se instalan y compilan DENTRO de la imagen.
+node_modules/
+dist/
+.angular/
+tmp/
+out-tsc/
+coverage/
+
+# Entorno de desarrollo
+.vscode/
+.idea/
+.history/
+*.log
+npm-debug.log
+yarn-error.log
+
+# El proxy de desarrollo no aplica en el contenedor: ahí el reenvío lo hace nginx.
+proxy.conf.json
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Control de versiones y documentación
+.git/
+.gitignore
+*.md
+capturas/
+
+# Docker: no tiene sentido copiarse a sí mismo dentro de la imagen.
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Ficheros de sistema
+.DS_Store
+Thumbs.db

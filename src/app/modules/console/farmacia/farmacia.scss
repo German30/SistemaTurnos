@@ -1,0 +1,48 @@
+.farmacia-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .farmacia-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fila-lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+}
+.fila-lista .cartel + .cartel {
+  margin-top: 0;
+}
+.fila-lista .cartel {
+  grid-template-columns: auto 1fr auto;
+}
+
+.publico-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.publico-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  background: var(--area-wash);
+  border: 1px solid color-mix(in srgb, var(--area) 32%, transparent);
+  color: var(--area);
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+
+@media (max-width: 640px) {
+  .fila-lista .cartel {
+    grid-template-columns: 1fr;
+  }
+}

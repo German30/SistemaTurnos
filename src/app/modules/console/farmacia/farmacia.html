@@ -1,0 +1,132 @@
+<div class="pagina" data-area="pharmacy">
+  <div class="pagina-head">
+    <div>
+      <h1>Farmacia</h1>
+      <p class="lede">
+        Doble cola: preparación interna y entrega pública (RF-06).
+        {{ ctx.department()?.name ? ' · ' + ctx.department()?.name : '' }}
+      </p>
+    </div>
+    <div class="acciones">
+      @if (ctx.departmentId() != null) {
+        <a
+          class="btn btn-secondary"
+          [routerLink]="['/sala', ctx.departmentId()]"
+          target="_blank"
+          rel="noopener"
+        >
+          <app-icon name="monitor" [size]="15" /> Pantalla pública
+        </a>
+      }
+      <button type="button" class="btn btn-secondary" (click)="reload()" [disabled]="loading()">
+        <app-icon name="refresh" [size]="15" /> Actualizar
+      </button>
+    </div>
+  </div>
+
+  @if (ctx.departmentId() == null) {
+    <div class="bloque">
+      <div class="vacio">
+        <app-icon name="pharmacy" [size]="30" />
+        <h4>Sin área seleccionada</h4>
+        <p>Elegí la sede y el área de Farmacia en la barra superior.</p>
+      </div>
+    </div>
+  } @else {
+    <div class="farmacia-grid">
+      <!-- Preparación (interna) -->
+      <div class="bloque con-banda">
+        <div class="bloque-head">
+          <span class="bloque-title"><app-icon name="pharmacy" /> En preparación</span>
+          <span class="rotulo">{{ preparing().length }} receta(s)</span>
+        </div>
+        <div class="bloque-body flush">
+          @if (!preparing().length) {
+            <div class="vacio"><app-icon name="check" [size]="26" /><p>Nada en preparación.</p></div>
+          } @else {
+            <ul class="fila-lista">
+              @for (i of preparing(); track i.journeyId) {
+                <li class="cartel" data-area="pharmacy">
+                  <span class="cartel-codigo">{{ i.displayCode }}</span>
+                  <div class="cartel-medio">
+                    <span class="cartel-nombre">{{ i.maskedPatient }}</span>
+                    <span class="cartel-meta">
+                      <span class="prioridad" [class]="priorityClass[i.priority]">
+                        <app-icon name="alert" /> {{ priorityLabel[i.priority] }}
+                      </span>
+                      <span>espera {{ fmtWait(i.waitedMinutes) }}</span>
+                      <span class="marca marca-warn">{{ stageLabel[i.stage] }}</span>
+                    </span>
+                  </div>
+                  <div class="cartel-acciones">
+                    @if (i.stage === 'None') {
+                      <button type="button" class="btn btn-secondary btn-sm" (click)="markPreparing(i)">
+                        <app-icon name="play" [size]="14" /> Preparar
+                      </button>
+                    } @else {
+                      <button type="button" class="btn btn-primary btn-sm" (click)="markReady(i)">
+                        <app-icon name="check" [size]="14" /> Marcar lista
+                      </button>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+
+      <!-- Listas para retirar -->
+      <div class="bloque con-banda">
+        <div class="bloque-head">
+          <span class="bloque-title"><app-icon name="bell" /> Listas para retirar</span>
+          <span class="rotulo">{{ ready().length }} en mostrador</span>
+        </div>
+        <div class="bloque-body flush">
+          @if (!ready().length) {
+            <div class="vacio"><app-icon name="pharmacy" [size]="26" /><p>Sin recetas listas.</p></div>
+          } @else {
+            <ul class="fila-lista">
+              @for (i of ready(); track i.journeyId) {
+                <li class="cartel" data-area="pharmacy">
+                  <span class="cartel-codigo">{{ i.displayCode }}</span>
+                  <div class="cartel-medio">
+                    <span class="cartel-nombre">{{ i.maskedPatient }}</span>
+                    <span class="cartel-meta">
+                      <span class="marca marca-ok">{{ stageLabel[i.stage] }}</span>
+                      <span>lista desde {{ fmtWait(i.waitedMinutes) }}</span>
+                    </span>
+                  </div>
+                  <div class="cartel-acciones">
+                    <button type="button" class="btn btn-primary btn-sm" (click)="markDelivered(i)">
+                      <app-icon name="check" [size]="14" /> Entregar
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Espejo de la pantalla pública -->
+    <div class="bloque">
+      <div class="bloque-head">
+        <span class="bloque-title"><app-icon name="monitor" /> Lo que ve el paciente</span>
+        <span class="rotulo">cola pública · anónima</span>
+      </div>
+      <div class="bloque-body">
+        @if (!publicQueue().length) {
+          <p class="muted">La pantalla pública no muestra ninguna receta lista ahora mismo.</p>
+        } @else {
+          <div class="publico-chips">
+            @for (i of publicQueue(); track i.journeyId) {
+              <span class="publico-chip dato">{{ i.displayCode }}</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

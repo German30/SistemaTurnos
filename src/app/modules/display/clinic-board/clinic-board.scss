@@ -1,0 +1,103 @@
+:host {
+  display: block;
+}
+.sede {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-base);
+}
+.sede-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: clamp(16px, 3vw, 32px);
+  border-bottom: 1px solid var(--line);
+}
+.sede-cab h1 {
+  font-size: clamp(1.6rem, 1rem + 2.6vw, 2.6rem);
+}
+.sede-controles {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-sm);
+}
+.sede-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  font-weight: 700;
+  color: var(--text-faint);
+}
+.sede-estado.vivo {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+}
+.sede-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  color: var(--text-muted);
+}
+
+.sede-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: clamp(14px, 2.4vw, 28px);
+  padding: clamp(16px, 3vw, 32px);
+}
+.sede-area {
+  padding: clamp(18px, 2.4vw, 28px);
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 5px 0 var(--area);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sede-area-cab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sede-prefijo {
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  color: var(--area);
+}
+.sede-nombre {
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+.sede-codigo {
+  font-size: clamp(2.6rem, 1.4rem + 5vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--text);
+}
+.sede-cifras {
+  display: flex;
+  gap: 18px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.sede-cifras b {
+  color: var(--text);
+  font-size: var(--fs-md);
+  margin-right: 4px;
+}
+.sede-vacio {
+  color: var(--text-muted);
+  padding: 40px;
+}

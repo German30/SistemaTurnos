@@ -1,0 +1,164 @@
+<a class="skip-link" href="#principal">Ir al contenido</a>
+
+<div class="shell" [class.rail-abierto]="railOpen()" [attr.data-area]="areaAttr()">
+  <!-- ---------------------------------------------------------------- riel -- -->
+  <aside class="riel">
+    <div class="riel-marca">
+      <span class="riel-placa" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12h13M12 6l6 6-6 6" />
+        </svg>
+      </span>
+      <span class="riel-nombre">SistemaTurnos</span>
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon btn-sm riel-cerrar"
+        (click)="railOpen.set(false)"
+        aria-label="Cerrar navegación"
+      >
+        <app-icon name="close" [size]="15" />
+      </button>
+    </div>
+
+    <nav class="riel-nav" aria-label="Navegación principal">
+      @for (item of nav(); track item.path) {
+        <a
+          class="nav-item"
+          [routerLink]="item.path"
+          routerLinkActive="activo"
+          #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+        >
+          <app-icon [name]="item.icon" [size]="18" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="riel-foot">
+      <span class="chip"><span class="punto"></span>{{ access.scopeLabel() }}</span>
+    </div>
+  </aside>
+
+  <div class="riel-scrim" (click)="railOpen.set(false)" aria-hidden="true"></div>
+
+  <!-- ----------------------------------------------------------------- marco -- -->
+  <div class="marco">
+    <header class="barra">
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon barra-menu"
+        (click)="railOpen.set(true)"
+        aria-label="Abrir navegación"
+      >
+        <app-icon name="menu" [size]="18" />
+      </button>
+
+      <!-- Contexto de trabajo: sede + área. La cola, farmacia y pantallas dependen de esto. -->
+      <div class="contexto">
+        <label class="sr-only" for="sel-sede">Sede</label>
+        <div class="campo-marco contexto-sel">
+          <app-icon name="building" [size]="15" />
+          <select
+            id="sel-sede"
+            class="select"
+            [value]="ctx.clinicId() ?? ''"
+            (change)="onClinicChange($any($event.target).value)"
+          >
+            <option value="" disabled>Elegí una sede</option>
+            @for (c of ctx.clinics(); track c.id) {
+              <option [value]="c.id">{{ c.name }}</option>
+            }
+          </select>
+        </div>
+
+        <label class="sr-only" for="sel-area">Área</label>
+        <div class="campo-marco contexto-sel">
+          <app-icon name="door" [size]="15" />
+          <select
+            id="sel-area"
+            class="select"
+            [value]="ctx.departmentId() ?? ''"
+            (change)="onDepartmentChange($any($event.target).value)"
+          >
+            <option value="" disabled>Elegí un área</option>
+            @for (d of ctx.clinicDepartments(); track d.id) {
+              <option [value]="d.id">{{ d.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="barra-reloj">
+        <app-icon name="clock" [size]="14" />
+        <span>{{ clock() }}</span>
+      </div>
+
+      <div class="barra-spacer"></div>
+
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.isDark() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+      >
+        <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="17" />
+      </button>
+
+      <div class="cuenta">
+        <button
+          type="button"
+          class="cuenta-trigger"
+          (click)="menuOpen.set(!menuOpen())"
+          [attr.aria-expanded]="menuOpen()"
+          aria-haspopup="menu"
+        >
+          <span class="avatar">{{ initials() }}</span>
+          <span class="cuenta-id">
+            <span class="cuenta-nombre">{{ session()?.fullName }}</span>
+            <span class="cuenta-rol">{{ access.roleLabel() }}</span>
+          </span>
+          <app-icon name="chevronDown" [size]="14" />
+        </button>
+
+        @if (menuOpen()) {
+          <div class="menu" role="menu">
+            <div class="menu-head">
+              <span class="menu-nombre">{{ session()?.fullName }}</span>
+              <span class="menu-mail">{{ session()?.email }}</span>
+              <span class="chip"><span class="punto"></span>{{ access.roleLabel() }}</span>
+            </div>
+            <a class="menu-item" routerLink="/consola/turnos" role="menuitem">
+              <app-icon name="tickets" [size]="15" />
+              Ver turnos del día
+            </a>
+            <button
+              type="button"
+              class="menu-item peligro"
+              role="menuitem"
+              (click)="confirmLogout(logoutDialog)"
+            >
+              <app-icon name="logout" [size]="15" />
+              Cerrar sesión
+            </button>
+          </div>
+        }
+      </div>
+    </header>
+
+    <main class="lienzo" id="principal" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-confirm-dialog
+  #logoutDialog
+  title="Cerrar sesión"
+  message="Se cerrará tu sesión en este equipo. Tendrás que volver a ingresar tus credenciales."
+  confirmLabel="Cerrar sesión"
+  cancelLabel="Seguir trabajando"
+  [danger]="true"
+  (confirmed)="doLogout()"
+/>

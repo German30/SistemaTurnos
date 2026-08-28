@@ -1,0 +1,35 @@
+<div class="sede">
+  <header class="sede-cab">
+    <div>
+      <span class="rotulo">Tablero de sede</span>
+      <h1>{{ data()?.clinicName ?? 'Cargando…' }}</h1>
+    </div>
+    <div class="sede-controles">
+      <span class="sede-estado" [class.vivo]="connected()">
+        <app-icon name="live" [size]="16" /> {{ connected() ? 'En vivo' : 'Reconectando' }}
+      </span>
+      @if (data()) { <span class="tenue">actualizado {{ fmtTime(data()?.generatedAt) }}</span> }
+      <button type="button" class="sede-btn" (click)="theme.toggle()" aria-label="Cambiar tema">
+        <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="18" />
+      </button>
+    </div>
+  </header>
+
+  <main class="sede-rejilla">
+    @for (d of data()?.departments ?? []; track d.departmentId) {
+      <article class="sede-area" [attr.data-area]="areaFor(d.departmentName, d.codePrefix)">
+        <div class="sede-area-cab">
+          <span class="sede-prefijo dato">{{ d.codePrefix }}</span>
+          <span class="sede-nombre">{{ d.departmentName }}</span>
+        </div>
+        <div class="sede-codigo dato">{{ d.lastCalledCode || '—' }}</div>
+        <div class="sede-cifras">
+          <span><b class="dato">{{ d.waiting }}</b> en espera</span>
+          <span><b class="dato">{{ d.inProgress }}</b> en atención</span>
+        </div>
+      </article>
+    } @empty {
+      <p class="sede-vacio">Esta sede no tiene áreas cargadas.</p>
+    }
+  </main>
+</div>

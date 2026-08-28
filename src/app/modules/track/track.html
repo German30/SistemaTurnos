@@ -1,0 +1,69 @@
+<div class="track" [attr.data-area]="area()">
+  <div class="track-card">
+    <header class="track-cab">
+      <span class="track-placa" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12h13M12 6l6 6-6 6" />
+        </svg>
+      </span>
+      <div>
+        <span class="rotulo">Seguí tu turno</span>
+        <b class="dato">{{ code() }}</b>
+      </div>
+      <button type="button" class="track-tema" (click)="theme.toggle()" aria-label="Cambiar tema">
+        <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="16" />
+      </button>
+    </header>
+
+    @if (error() && !data()) {
+      <div class="track-vacio">
+        <app-icon name="alert" [size]="30" />
+        <h1>No encontramos ese turno</h1>
+        <p>Verificá el código del comprobante. Si acabás de hacer el check-in, esperá unos segundos.</p>
+      </div>
+    } @else if (!data()) {
+      <div class="track-vacio">
+        <span class="btn-spin" aria-hidden="true"></span>
+        <p>Buscando tu turno…</p>
+      </div>
+    } @else if (data(); as d) {
+      <div class="track-cuerpo">
+        <span class="marca" [class]="ticketStatusMark[d.status]">{{ ticketStatusLabel[d.status] }}</span>
+
+        <div class="track-destino">
+          <span class="rotulo">Tu turno</span>
+          <span class="track-codigo dato">{{ d.currentDisplayCode }}</span>
+          <span class="track-area">
+            <app-icon name="arrowRight" [size]="22" /> {{ d.currentArea }}
+            @if (d.servicePointName) { · {{ d.servicePointName }} }
+          </span>
+        </div>
+
+        @if (!isDone()) {
+          <div class="track-cifras">
+            <div>
+              <span class="rotulo">Personas antes</span>
+              <b class="dato">{{ d.peopleAhead }}</b>
+            </div>
+            <div>
+              <span class="rotulo">Espera estimada</span>
+              <b class="dato">{{ fmtWait(d.estimatedWaitMinutes) }}</b>
+            </div>
+          </div>
+          <p class="track-paso muted">
+            Etapa actual: {{ journeyStatusLabel[d.currentStepStatus] }}
+          </p>
+        } @else {
+          <p class="track-fin">
+            {{ d.status === 'Completed' ? 'Tu atención finalizó. ¡Gracias!' : 'Este turno fue anulado.' }}
+          </p>
+        }
+
+        <p class="track-nota tenue">
+          Se actualiza solo. Paciente: {{ d.maskedPatient }}.
+        </p>
+      </div>
+    }
+  </div>
+</div>

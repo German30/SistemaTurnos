@@ -1,0 +1,152 @@
+<div class="pagina recepcion" [attr.data-area]="result() ? resultArea() : 'reception'">
+  <div class="pagina-head">
+    <div>
+      <h1>Check-in de recepción</h1>
+      <p class="lede">
+        Identificá al paciente, evaluá la prioridad y emití el turno (CU-01, RF-01/02).
+      </p>
+    </div>
+  </div>
+
+  <div class="recepcion-grid">
+    <!-- Formulario -->
+    <div class="bloque con-banda">
+      <div class="bloque-head">
+        <span class="bloque-title"><app-icon name="checkin" /> Nuevo turno</span>
+      </div>
+      <div class="bloque-body pila-g">
+        <div class="metodo" role="tablist" aria-label="Método de identificación">
+          @for (m of methods; track m.key) {
+            <button
+              type="button"
+              role="tab"
+              class="metodo-opt"
+              [class.activo]="method() === m.key"
+              [attr.aria-selected]="method() === m.key"
+              (click)="setMethod(m.key)"
+            >
+              <app-icon [name]="m.icon" [size]="16" />
+              {{ m.label }}
+            </button>
+          }
+        </div>
+
+        @if (method() === 'QrAppointment') {
+          <div class="campo">
+            <label class="campo-label" for="apt">Código de la cita<span class="req">*</span></label>
+            <div class="campo-marco">
+              <app-icon name="qr" />
+              <input
+                class="input dato"
+                id="apt"
+                [(ngModel)]="appointmentCode"
+                placeholder="Ej. 3F9A21C7D0E5"
+                autocapitalize="characters"
+                spellcheck="false"
+              />
+            </div>
+            <p class="campo-hint">El código embebido en el QR de la cita previa.</p>
+          </div>
+        } @else {
+          <div class="campo">
+            <label class="campo-label" for="doc">
+              Documento del paciente<span class="req">*</span>
+            </label>
+            <div class="campo-marco">
+              <app-icon name="idCard" />
+              <input
+                class="input dato"
+                id="doc"
+                [(ngModel)]="documentId"
+                placeholder="DNI / cédula"
+                inputmode="numeric"
+                spellcheck="false"
+              />
+            </div>
+          </div>
+
+          <div class="campo">
+            <label class="campo-label" for="dep">Área destino<span class="req">*</span></label>
+            <div class="campo-marco">
+              <app-icon name="door" />
+              <select class="select" id="dep" [(ngModel)]="departmentId">
+                <option [ngValue]="null" disabled>Elegí el área</option>
+                @for (d of walkInDepartments(); track d.id) {
+                  <option [ngValue]="d.id">{{ d.name }} ({{ d.codePrefix }})</option>
+                }
+              </select>
+            </div>
+            <p class="campo-hint">Para pacientes sin cita (walk-in).</p>
+          </div>
+        }
+
+        <label class="prioridad-check">
+          <input type="checkbox" [(ngModel)]="priorityRequested" />
+          <span>
+            <b>Prioridad declarada</b>
+            <span class="tenue">Adulto mayor, embarazo, discapacidad u otra preferencia.</span>
+          </span>
+        </label>
+
+        <button
+          type="button"
+          class="btn btn-primary btn-lg btn-block"
+          (click)="submit()"
+          [disabled]="loading() || !valid()"
+        >
+          @if (loading()) {
+            <span class="btn-spin" aria-hidden="true"></span> Emitiendo…
+          } @else {
+            Emitir turno <app-icon name="arrowRight" [size]="16" />
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Comprobante -->
+    <div class="bloque comprobante" [class.vacio-estado]="!result()">
+      @if (!result()) {
+        <div class="vacio">
+          <app-icon name="tickets" [size]="30" />
+          <h4>El comprobante aparece acá</h4>
+          <p>Al emitir un turno se muestra el código, el área y la espera estimada para imprimir.</p>
+        </div>
+      } @else {
+        <div class="ticket" [attr.data-area]="resultArea()">
+          <div class="ticket-top">
+            <span class="rotulo">Turno · {{ result()?.areaName }}</span>
+            <span class="rotulo">{{ result()?.issuedAt | date: 'dd MMM HH:mm' }}</span>
+          </div>
+          <div class="ticket-codigo dato">{{ result()?.printCode }}</div>
+          <div class="ticket-datos">
+            <div>
+              <span class="rotulo">Personas antes</span>
+              <b class="dato">{{ result()?.peopleAhead }}</b>
+            </div>
+            <div>
+              <span class="rotulo">Espera estimada</span>
+              <b class="dato">{{ fmtWait(result()?.estimatedWaitMinutes) }}</b>
+            </div>
+          </div>
+          <div class="ticket-qr">
+            <app-icon name="qr" [size]="34" />
+            <div>
+              <span class="rotulo">Seguí tu turno</span>
+              <a class="dato" [routerLink]="['/t', result()?.ticket?.ticketCode]">
+                /t/{{ result()?.ticket?.ticketCode }}
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="comprobante-acciones no-print">
+          <button type="button" class="btn btn-secondary" (click)="print()">
+            <app-icon name="tickets" [size]="15" /> Imprimir
+          </button>
+          <button type="button" class="btn btn-primary" (click)="newCheckIn()">
+            <app-icon name="plus" [size]="15" /> Otro check-in
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

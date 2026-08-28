@@ -1,0 +1,106 @@
+.puesto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.puesto-sel {
+  flex: 1;
+  min-width: 220px;
+}
+.puesto-sel .select {
+  width: 100%;
+}
+.puesto-acciones {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.serving-lista,
+.cola-lista,
+.cola-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  list-style: none;
+  counter-reset: none;
+}
+.cola-lista {
+  margin: 0;
+}
+
+/* En estas listas los carteles ya llevan su propio margen desde styles.scss;
+   aquí se anula para usar el gap del flex. */
+.serving-lista .cartel + .cartel,
+.cola-lista .cartel + .cartel {
+  margin-top: 0;
+}
+
+@media (max-width: 700px) {
+  .cartel {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .cartel-destino {
+    justify-self: start;
+  }
+  .cartel-acciones {
+    flex-wrap: wrap;
+  }
+}
+
+/* --------------------------------------------------------------- modal -- */
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(12, 15, 19, 0.5);
+  backdrop-filter: blur(2px);
+}
+.modal-flotante {
+  position: fixed;
+  z-index: 91;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-shadow: var(--shadow-pop);
+  animation: modal-in 190ms var(--ease);
+}
+
+.derive-targets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.derive-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.derive-opt:hover {
+  border-color: var(--area);
+}
+.derive-opt.marcada {
+  border-color: var(--area);
+  background: var(--area-wash);
+}
+.derive-opt input {
+  accent-color: var(--area);
+  width: 16px;
+  height: 16px;
+}
+.derive-opt .dato {
+  font-weight: 700;
+  color: var(--area);
+}

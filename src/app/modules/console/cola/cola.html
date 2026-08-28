@@ -1,0 +1,254 @@
+<div class="pagina" [attr.data-area]="area()">
+  <div class="pagina-head">
+    <div>
+      <h1>Panel de cola</h1>
+      <p class="lede">
+        {{ ctx.department()?.name ?? 'Elegí un área en la barra superior' }}
+        @if (ctx.clinic()) { · {{ ctx.clinic()?.name }} }
+      </p>
+    </div>
+    <div class="acciones">
+      <button type="button" class="btn btn-secondary" (click)="reload()" [disabled]="loading()">
+        <app-icon name="refresh" [size]="15" /> Actualizar
+      </button>
+    </div>
+  </div>
+
+  @if (ctx.departmentId() == null) {
+    <div class="bloque">
+      <div class="vacio">
+        <app-icon name="queue" [size]="30" />
+        <h4>Sin área seleccionada</h4>
+        <p>Elegí una sede y un área en la barra superior para operar la cola.</p>
+      </div>
+    </div>
+  } @else {
+    <!-- Puesto de atención -->
+    <div class="bloque con-banda">
+      <div class="bloque-head">
+        <span class="bloque-title"><app-icon name="door" /> Puesto de atención</span>
+        <span class="marca" [class]="spStatusMark[point()?.status ?? 'Closed']">
+          {{ spStatusLabel[point()?.status ?? 'Closed'] }}
+        </span>
+      </div>
+      <div class="bloque-body puesto">
+        <div class="campo-marco puesto-sel">
+          <app-icon name="door" [size]="15" />
+          <select
+            class="select"
+            [value]="ctx.servicePointId() ?? ''"
+            (change)="setPoint($any($event.target).value)"
+          >
+            <option value="" disabled>Elegí tu puesto</option>
+            @for (p of points(); track p.id) {
+              <option [value]="p.id">{{ p.name }} — {{ spStatusLabel[p.status] }}</option>
+            }
+          </select>
+        </div>
+        <div class="puesto-acciones">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="openPoint()"
+            [disabled]="!point() || point()?.status === 'Open'"
+          >
+            <app-icon name="power" [size]="14" /> Abrir
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="pausePoint()"
+            [disabled]="point()?.status !== 'Open'"
+          >
+            <app-icon name="pause" [size]="14" /> Pausar
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="closePoint()"
+            [disabled]="!point() || point()?.status === 'Closed'"
+          >
+            <app-icon name="close" [size]="14" /> Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- En atención -->
+    @if (serving().length) {
+      <div class="bloque con-banda">
+        <div class="bloque-head">
+          <span class="bloque-title"><app-icon name="user" /> En atención</span>
+          <span class="rotulo">{{ serving().length }} en curso</span>
+        </div>
+        <div class="bloque-body flush">
+          <div class="serving-lista">
+            @for (j of serving(); track j.id) {
+              <div class="cartel" [attr.data-area]="area()">
+                <span class="cartel-codigo">{{ j.displayCode }}</span>
+                <div class="cartel-medio">
+                  <span class="cartel-meta">
+                    <span class="marca" [class]="'marca-' + (j.status === 'InProgress' ? 'area' : 'info')">
+                      {{ journeyStatusLabel[j.status] }}
+                    </span>
+                    <span class="prioridad" [class]="priorityClass[j.priority]">
+                      <app-icon name="alert" /> {{ priorityLabel[j.priority] }}
+                    </span>
+                    @if (j.servicePointName) { <span class="tenue">{{ j.servicePointName }}</span> }
+                    @if (j.recallCount > 0) {
+                      <span class="tenue">· {{ j.recallCount }} re-llamado(s)</span>
+                    }
+                  </span>
+                </div>
+                <div class="cartel-acciones">
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" title="Re-llamar" (click)="recall(j)">
+                    <app-icon name="bell" [size]="15" />
+                  </button>
+                  @if (j.status === 'Called') {
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="start(j)">
+                      <app-icon name="play" [size]="14" /> Iniciar
+                    </button>
+                  } @else {
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="openDerive(j)">
+                      <app-icon name="derive" [size]="14" /> Derivar
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" (click)="complete(j)">
+                      <app-icon name="check" [size]="14" /> Finalizar
+                    </button>
+                  }
+                  <button type="button" class="btn btn-danger btn-sm" (click)="absent(j)">
+                    Ausente
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- La cola -->
+    <div class="bloque con-banda">
+      <div class="bloque-head">
+        <span class="bloque-title"><app-icon name="queue" /> En espera</span>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="callNext()"
+          [disabled]="!canCall()"
+        >
+          @if (calling()) {
+            <span class="btn-spin" aria-hidden="true"></span> Llamando…
+          } @else {
+            Llamar siguiente <app-icon name="arrowRight" [size]="16" />
+          }
+        </button>
+      </div>
+
+      @if (point()?.status !== 'Open') {
+        <div class="bloque-body">
+          <div class="alerta alerta-warn">
+            <app-icon name="alert" />
+            <span>Abrí tu puesto para poder llamar turnos.</span>
+          </div>
+        </div>
+      }
+
+      <div class="bloque-body flush">
+        @if (loading() && !queue().length) {
+          <div class="cola-skel">
+            @for (i of [1, 2, 3, 4]; track i) { <div class="esqueleto" style="height: 64px"></div> }
+          </div>
+        } @else if (!queue().length) {
+          <div class="vacio">
+            <app-icon name="check" [size]="30" />
+            <h4>Cola vacía</h4>
+            <p>No hay turnos en espera para esta área en este momento.</p>
+          </div>
+        } @else {
+          <ol class="cola-lista">
+            @for (e of queue(); track e.journeyId) {
+              <li
+                class="cartel"
+                [attr.data-area]="areaFor(e.displayCode)"
+                [class.llamando]="justCalled() === e.journeyId"
+              >
+                <span class="cartel-codigo">{{ e.displayCode }}</span>
+                <div class="cartel-medio">
+                  <span class="cartel-nombre">{{ e.maskedPatient }}</span>
+                  <span class="cartel-meta">
+                    <span class="dato">#{{ e.position }}</span>
+                    <span class="prioridad" [class]="priorityClass[e.priority]">
+                      <app-icon name="alert" /> {{ priorityLabel[e.priority] }}
+                    </span>
+                    <span>espera {{ fmtWait(e.waitedMinutes) }}</span>
+                    @if (e.isScheduled) { <span class="chip"><app-icon name="calendar" /> con cita</span> }
+                  </span>
+                </div>
+                <span class="cartel-destino">
+                  <app-icon name="arrowRight" />
+                  {{ ctx.department()?.name }}
+                </span>
+              </li>
+            }
+          </ol>
+        }
+      </div>
+      <div class="bloque-foot">
+        <span>{{ queue().length }} en espera</span>
+        <span class="tenue">Orden por el motor de ponderación (RF-03)</span>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Modal de derivación -->
+@if (deriveOpen()) {
+  <div class="modal-scrim" (click)="deriveOpen.set(false)"></div>
+  <div class="modal-flotante bloque" role="dialog" aria-label="Derivar turno" [attr.data-area]="area()">
+    <div class="bloque-head">
+      <span class="bloque-title"><app-icon name="derive" /> Derivar a otra área</span>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="deriveOpen.set(false)">
+        <app-icon name="close" [size]="15" />
+      </button>
+    </div>
+    <div class="bloque-body pila">
+      <p class="muted">
+        Cierra la atención actual y crea sub-turnos vinculados en las áreas destino (CU-03).
+      </p>
+      <div class="derive-targets">
+        @for (d of otherDepartments(); track d.id) {
+          <label class="derive-opt" [class.marcada]="deriveTargets().includes(d.id)">
+            <input
+              type="checkbox"
+              [checked]="deriveTargets().includes(d.id)"
+              (change)="toggleTarget(d.id)"
+            />
+            <span class="dato">{{ d.codePrefix }}</span>
+            {{ d.name }}
+          </label>
+        }
+      </div>
+      <div class="campo">
+        <label class="campo-label" for="derive-notes">Nota (opcional)</label>
+        <textarea
+          class="textarea"
+          id="derive-notes"
+          [(ngModel)]="deriveNotes"
+          placeholder="Motivo de la derivación, indicaciones…"
+        ></textarea>
+      </div>
+    </div>
+    <div class="bloque-foot">
+      <button type="button" class="btn btn-ghost" (click)="deriveOpen.set(false)">Cancelar</button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="confirmDerive()"
+        [disabled]="!deriveTargets().length"
+      >
+        Derivar a {{ deriveTargets().length || 'ninguna' }} área(s)
+      </button>
+    </div>
+  </div>
+}

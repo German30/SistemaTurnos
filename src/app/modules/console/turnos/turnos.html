@@ -1,0 +1,166 @@
+<div class="pagina">
+  <div class="pagina-head">
+    <div>
+      <h1>Turnos</h1>
+      <p class="lede">Historial de turnos de la sede, con el recorrido completo de cada uno.</p>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <div class="bloque-head turnos-filtros">
+      <div class="campo-marco filtro-sel">
+        <app-icon name="tickets" [size]="15" />
+        <select class="select" [(ngModel)]="status" (ngModelChange)="applyFilters()">
+          @for (o of statusOptions; track o.value) {
+            <option [ngValue]="o.value">{{ o.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo-marco filtro-sel">
+        <app-icon name="calendar" [size]="15" />
+        <input class="input" type="date" [(ngModel)]="date" (ngModelChange)="applyFilters()" />
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="load()" [disabled]="loading()">
+        <app-icon name="refresh" [size]="15" /> Actualizar
+      </button>
+    </div>
+
+    <div class="bloque-body flush">
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Paciente</th>
+              <th>Estado</th>
+              <th>Prioridad</th>
+              <th>Origen</th>
+              <th>Creado</th>
+              <th class="col-acciones"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading() && !rows().length) {
+              @for (i of [1, 2, 3, 4, 5]; track i) {
+                <tr><td colspan="7"><div class="esqueleto" style="height: 20px"></div></td></tr>
+              }
+            } @else {
+              @for (t of rows(); track t.id) {
+                <tr (click)="open(t)" class="fila-click">
+                  <td class="col-dato celda-fuerte">{{ t.ticketCode }}</td>
+                  <td>{{ t.patientName }}</td>
+                  <td><span class="marca" [class]="ticketStatusMark[t.status]">{{ ticketStatusLabel[t.status] }}</span></td>
+                  <td>
+                    <span class="prioridad" [class]="priorityClass[t.priority]">
+                      <app-icon name="alert" /> {{ priorityLabel[t.priority] }}
+                    </span>
+                  </td>
+                  <td class="muted">{{ idMethodLabel[t.identificationMethod] }}{{ t.isScheduled ? ' · con cita' : '' }}</td>
+                  <td class="col-dato muted">{{ fmtDateTime(t.createdAt) }}</td>
+                  <td class="col-acciones"><app-icon name="chevronRight" [size]="15" /></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="7">
+                  <div class="vacio">
+                    <app-icon name="tickets" [size]="28" />
+                    <h4>Sin turnos</h4>
+                    <p>No hay turnos que coincidan con el filtro actual.</p>
+                  </div>
+                </td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bloque-foot">
+      <span>{{ data()?.total ?? 0 }} turno(s)</span>
+      <span class="pager">
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="go(-1)" [disabled]="page() <= 1">
+          <app-icon name="chevronLeft" [size]="15" />
+        </button>
+        <span class="dato">{{ page() }} / {{ totalPages() }}</span>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="go(1)" [disabled]="page() >= totalPages()">
+          <app-icon name="chevronRight" [size]="15" />
+        </button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Detalle -->
+@if (selected(); as t) {
+  <div class="drawer-scrim" (click)="close()"></div>
+  <aside class="drawer bloque" [attr.data-area]="areaFor(t.journey[0]?.displayCode ?? '')">
+    <div class="bloque-head">
+      <span class="bloque-title"><app-icon name="tickets" /> {{ t.ticketCode }}</span>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="close()">
+        <app-icon name="close" [size]="15" />
+      </button>
+    </div>
+    <div class="bloque-body pila-g">
+      <div class="drawer-cabeza">
+        <div>
+          <span class="rotulo">Paciente</span>
+          <b>{{ t.patientName }}</b>
+        </div>
+        <span class="marca" [class]="ticketStatusMark[t.status]">{{ ticketStatusLabel[t.status] }}</span>
+      </div>
+
+      <div class="drawer-meta">
+        <span class="chip"><app-icon name="idCard" /> {{ idMethodLabel[t.identificationMethod] }}</span>
+        <span class="prioridad" [class]="priorityClass[t.priority]">
+          <app-icon name="alert" /> {{ priorityLabel[t.priority] }}
+        </span>
+        @if (t.isScheduled) { <span class="chip"><app-icon name="calendar" /> {{ fmtDateTime(t.scheduledAt) }}</span> }
+        <span class="chip">Creado {{ fmtDateTime(t.createdAt) }}</span>
+      </div>
+
+      <div>
+        <span class="rotulo">Recorrido</span>
+        <ol class="recorrido">
+          @for (j of t.journey; track j.id) {
+            <li class="recorrido-paso" [attr.data-area]="areaFor(j.displayCode)">
+              <span class="recorrido-punto"></span>
+              <div class="recorrido-cuerpo">
+                <div class="fila fila-wrap">
+                  <b class="dato">{{ j.displayCode }}</b>
+                  <span class="muted">{{ j.departmentName }}</span>
+                  <span class="marca" [class]="journeyStatusMark[j.status]">{{ journeyStatusLabel[j.status] }}</span>
+                </div>
+                <div class="recorrido-tiempos muted">
+                  @if (j.servicePointName) { <span>{{ j.servicePointName }}</span> }
+                  @if (j.calledAt) { <span>llamado {{ fmtTime(j.calledAt) }}</span> }
+                  @if (j.startedAt) { <span>· inicio {{ fmtTime(j.startedAt) }}</span> }
+                  @if (j.endedAt) { <span>· fin {{ fmtTime(j.endedAt) }}</span> }
+                  @if (j.recallCount > 0) { <span>· {{ j.recallCount }} re-llamado(s)</span> }
+                </div>
+                @if (j.notes) { <p class="recorrido-nota">"{{ j.notes }}"</p> }
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
+    </div>
+
+    @if (access.canFrontDesk() && t.status !== 'Completed' && t.status !== 'Cancelled') {
+      <div class="bloque-foot">
+        <span class="tenue">Anular cierra el turno y todas sus etapas.</span>
+        <button type="button" class="btn btn-danger btn-sm" (click)="confirmCancel(cancelDialog)">
+          <app-icon name="close" [size]="14" /> Anular turno
+        </button>
+      </div>
+    }
+  </aside>
+}
+
+<app-confirm-dialog
+  #cancelDialog
+  title="Anular turno"
+  message="El turno y todas sus etapas quedarán cerrados. Esta acción no se puede deshacer."
+  confirmLabel="Anular turno"
+  cancelLabel="Volver"
+  [danger]="true"
+  (confirmed)="doCancel()"
+/>

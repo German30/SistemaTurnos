@@ -1,0 +1,192 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.acceso {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 100dvh;
+}
+@media (max-width: 900px) {
+  .acceso {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ------------------------------------------------------------ directorio -- */
+.directorio {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: clamp(28px, 5vw, 64px);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--line);
+}
+@media (max-width: 900px) {
+  .directorio {
+    display: none;
+  }
+}
+
+.directorio h1 {
+  font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.4rem);
+  max-width: 18ch;
+  line-height: 1.1;
+}
+.directorio-lede {
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  max-width: 46ch;
+}
+
+.directorio-recorrido {
+  margin-top: clamp(16px, 5vh, 48px);
+}
+.directorio-recorrido > .rotulo {
+  display: block;
+  margin-bottom: 8px;
+}
+.directorio-tablero {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.directorio-tablero li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--line-faint);
+  background: var(--bg-base);
+}
+.directorio-tablero li:last-child {
+  border-bottom: none;
+}
+.directorio-tablero .tira-area {
+  width: 4px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--area);
+  flex: none;
+}
+.directorio-tablero b {
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.directorio-tablero app-icon {
+  margin-left: auto;
+  color: var(--area);
+}
+
+/* ---------------------------------------------------------------- marca -- */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.logo-placa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  background: var(--area-reception);
+  color: #fff;
+}
+.logo-placa svg {
+  width: 20px;
+  height: 20px;
+}
+.logo-nombre {
+  font-weight: 800;
+  font-size: var(--fs-lg);
+  letter-spacing: -0.02em;
+}
+.logo-compacta {
+  margin-bottom: 22px;
+}
+@media (min-width: 901px) {
+  .logo-compacta {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- panel -- */
+.acceso-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(28px, 5vw, 56px);
+  background: var(--bg-base);
+}
+.tema-toggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+.acceso-form {
+  width: min(400px, 100%);
+}
+.acceso-form h2 {
+  font-size: var(--fs-xl);
+}
+.acceso-sub {
+  margin: 6px 0 22px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.acceso-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.con-revelar {
+  padding-right: 76px;
+}
+.revelar {
+  position: absolute;
+  right: 8px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.revelar:hover {
+  color: var(--area);
+  background: var(--bg-inset);
+}
+
+.acceso-cambiar {
+  margin-top: 16px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--accent);
+}
+.acceso-cambiar:hover {
+  text-decoration: underline;
+}
+
+.acceso-foot {
+  margin-top: 26px;
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}

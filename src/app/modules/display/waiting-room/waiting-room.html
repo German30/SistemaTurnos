@@ -1,0 +1,77 @@
+<div class="sala" [attr.data-area]="area()">
+  <header class="sala-cab">
+    <div class="sala-titulo">
+      <span class="sala-banda" aria-hidden="true"></span>
+      <div>
+        <span class="rotulo">Sala de espera</span>
+        <h1>{{ data()?.departmentName ?? 'Cargando…' }}</h1>
+      </div>
+    </div>
+    <div class="sala-controles">
+      <span class="sala-estado" [class.vivo]="connected()">
+        <app-icon name="live" [size]="16" /> {{ connected() ? 'En vivo' : 'Reconectando' }}
+      </span>
+      <button
+        type="button"
+        class="sala-btn"
+        (click)="announcer.toggle()"
+        [attr.aria-pressed]="announcer.enabled()"
+        [attr.aria-label]="announcer.enabled() ? 'Silenciar anuncios' : 'Activar anuncios'"
+      >
+        <app-icon [name]="announcer.enabled() ? 'volume' : 'volumeOff'" [size]="18" />
+      </button>
+      <button
+        type="button"
+        class="sala-btn"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.isDark() ? 'Tema claro' : 'Tema oscuro'"
+      >
+        <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="18" />
+      </button>
+    </div>
+  </header>
+
+  <main class="sala-cuerpo">
+    <section class="sala-ahora">
+      <span class="rotulo">Atendiendo ahora</span>
+      @if (!data()?.nowServing?.length) {
+        <div class="sala-nada">
+          <app-icon name="clock" [size]="40" />
+          <p>Sin llamados activos</p>
+        </div>
+      } @else {
+        <ul class="ahora-lista">
+          @for (n of data()?.nowServing ?? []; track n.displayCode) {
+            <li class="ahora-cartel" [class.destella]="flash() === n.displayCode">
+              <span class="ahora-codigo dato">{{ n.displayCode }}</span>
+              <span class="ahora-flecha"><app-icon name="arrowRight" [size]="44" /></span>
+              <span class="ahora-destino">{{ n.servicePointName }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <aside class="sala-lado">
+      <div class="sala-espera">
+        <span class="rotulo">En espera</span>
+        <span class="sala-espera-num dato">{{ data()?.waiting ?? 0 }}</span>
+      </div>
+
+      <div class="sala-ultimos">
+        <span class="rotulo">Últimos llamados</span>
+        <ul>
+          @for (c of data()?.lastCalls ?? []; track $index) {
+            <li>
+              <span class="dato" [attr.data-area]="areaForCode(c.displayCode)">{{ c.displayCode }}</span>
+              <span class="tenue">{{ c.servicePointName }}</span>
+              <span class="tenue">{{ fmtTime(c.calledAt) }}</span>
+            </li>
+          } @empty {
+            <li class="tenue">Todavía no hay llamados hoy.</li>
+          }
+        </ul>
+      </div>
+    </aside>
+  </main>
+</div>

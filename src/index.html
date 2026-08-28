@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>SistemaTurnos · Señalética clínica</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consola de turnos inter-áreas para clínicas: check-in, motor de colas, farmacia, pantallas de sala en tiempo real y reportes.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111519" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Overpass+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    // Se aplica antes del primer pintado para que la consola no parpadee con el tema equivocado.
+    (function () {
+      try {
+        var t = localStorage.getItem('turnos.theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { /* almacenamiento bloqueado — se usa la preferencia del sistema */ }
+    })();
+  </script>
+</head>
+<body>
+  <!--
+    DIRECTION CONTRACT · seed manual · SistemaTurnos-Front
+    THESIS: un sistema de turnos leído como señalización hospitalaria; cada turno es un
+      cartel direccional (banda de área + código + flecha al destino). Rechaza la rejilla
+      de tarjetas del panel SaaS y la "sala de control" oscura por defecto.
+    OWN-WORLD: superficie clínica clara, tinta casi negra, UNA tinta saturada por área
+      (Recepción azul, Medicina verde, Laboratorio violeta, Farmacia rojo, Otras ámbar) como
+      banda de 4px; Overpass / Overpass Mono (linaje Highway Gothic / Transport); filete de
+      1px, elevación cero salvo lo que flota.
+    STORY: el personal opera su cola de un gesto ("Llamar siguiente"); la sala ve el turno
+      llamado a dos metros con anuncio de voz; el paciente sigue su recorrido desde el QR.
+    FIRST VIEWPORT: consola con riel de pictogramas + barra (reloj, selector sede/área);
+      el cuerpo es la cola en filas-cartel a lo ancho; acción primaria fija arriba-derecha.
+    FORM: señalética direccional. Movimiento: un solo momento — el "cambio de cartel" al ser
+      llamado un turno. Candidato #1 de 3 presentados (elección del usuario, pinneada).
+    FINISH: unreviewed and undocumented is unfinished; this build ends with the finish
+      review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+  -->
+  <app-root></app-root>
+</body>
+</html>

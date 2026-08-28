@@ -1,0 +1,128 @@
+<div class="bloque">
+  <div class="bloque-head cat-toolbar">
+    <div class="campo-marco cat-buscar">
+      <app-icon name="search" [size]="15" />
+      <input
+        class="input"
+        [(ngModel)]="query"
+        (ngModelChange)="onSearch()"
+        placeholder="Buscar por documento o nombre…"
+        spellcheck="false"
+      />
+    </div>
+    <button type="button" class="btn btn-primary" (click)="create()">
+      <app-icon name="plus" [size]="15" /> Nuevo paciente
+    </button>
+  </div>
+
+  <div class="bloque-body flush">
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Documento</th>
+            <th>Nombre</th>
+            <th>Contacto</th>
+            <th>Prioridad</th>
+            <th class="col-acciones"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading() && !rows().length) {
+            @for (i of [1, 2, 3, 4]; track i) {
+              <tr><td colspan="5"><div class="esqueleto" style="height: 18px"></div></td></tr>
+            }
+          } @else {
+            @for (p of rows(); track p.id) {
+              <tr>
+                <td class="col-dato celda-fuerte">{{ p.documentId }}</td>
+                <td>{{ p.lastName }}, {{ p.firstName }}</td>
+                <td class="muted">
+                  {{ p.phone || '—' }}<span class="celda-sub">{{ p.email || '' }}</span>
+                </td>
+                <td>
+                  @if (p.isPriority) {
+                    <span class="marca marca-warn">Preferente</span>
+                  } @else {
+                    <span class="tenue">—</span>
+                  }
+                </td>
+                <td class="col-acciones">
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="edit(p)" title="Editar">
+                    <app-icon name="edit" [size]="15" />
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5">
+                <div class="vacio">
+                  <app-icon name="users" [size]="26" />
+                  <h4>Sin pacientes</h4>
+                  <p>{{ query ? 'Nada coincide con la búsqueda.' : 'Todavía no hay pacientes cargados.' }}</p>
+                </div>
+              </td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bloque-foot">
+    <span>{{ data()?.total ?? 0 }} paciente(s)</span>
+    <span class="pager">
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="go(-1)" [disabled]="page() <= 1">
+        <app-icon name="chevronLeft" [size]="15" />
+      </button>
+      <span class="dato">{{ page() }} / {{ totalPages() }}</span>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="go(1)" [disabled]="page() >= totalPages()">
+        <app-icon name="chevronRight" [size]="15" />
+      </button>
+    </span>
+  </div>
+</div>
+
+@if (editing(); as d) {
+  <div class="modal-scrim" (click)="cancel()"></div>
+  <div class="modal-flotante bloque" role="dialog" aria-label="Ficha de paciente">
+    <div class="bloque-head">
+      <span class="bloque-title"><app-icon name="idCard" /> {{ d.id == null ? 'Nuevo paciente' : 'Editar paciente' }}</span>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="cancel()">
+        <app-icon name="close" [size]="15" />
+      </button>
+    </div>
+    <div class="bloque-body form-grid">
+      <div class="campo">
+        <label class="campo-label">Documento<span class="req">*</span></label>
+        <input class="input dato" [(ngModel)]="d.documentId" spellcheck="false" />
+      </div>
+      <div class="campo">
+        <label class="campo-label">Nombre<span class="req">*</span></label>
+        <input class="input" [(ngModel)]="d.firstName" />
+      </div>
+      <div class="campo">
+        <label class="campo-label">Apellido<span class="req">*</span></label>
+        <input class="input" [(ngModel)]="d.lastName" />
+      </div>
+      <div class="campo">
+        <label class="campo-label">Teléfono</label>
+        <input class="input" [(ngModel)]="d.phone" inputmode="tel" />
+      </div>
+      <div class="campo campo-ancho">
+        <label class="campo-label">Correo</label>
+        <input class="input" type="email" [(ngModel)]="d.email" spellcheck="false" />
+      </div>
+      <label class="prioridad-check campo-ancho">
+        <input type="checkbox" [(ngModel)]="d.isPriority" />
+        <span><b>Paciente preferente</b><span class="tenue">Aplica prioridad en la cola por defecto.</span></span>
+      </label>
+    </div>
+    <div class="bloque-foot">
+      <button type="button" class="btn btn-ghost" (click)="cancel()">Cancelar</button>
+      <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving()">
+        @if (saving()) { <span class="btn-spin" aria-hidden="true"></span> Guardando… }
+        @else { Guardar }
+      </button>
+    </div>
+  </div>
+}

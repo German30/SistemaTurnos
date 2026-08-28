@@ -1,0 +1,113 @@
+<div class="bloque">
+  <div class="bloque-head cat-toolbar">
+    <span class="bloque-title"><app-icon name="door" /> Áreas de {{ ctx.clinic()?.name ?? '—' }}</span>
+    @if (access.canCatalogWrite() && hasClinic()) {
+      <button type="button" class="btn btn-primary" (click)="create()">
+        <app-icon name="plus" [size]="15" /> Nueva área
+      </button>
+    }
+  </div>
+  <div class="bloque-body flush">
+    @if (!hasClinic()) {
+      <div class="vacio">
+        <app-icon name="building" [size]="26" />
+        <h4>Sin sede seleccionada</h4>
+        <p>Elegí una sede en la barra superior para ver y editar sus áreas.</p>
+      </div>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Prefijo</th><th>Nombre</th><th>Tipo</th><th>Atención (min)</th>
+              <th class="col-acciones"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading()) {
+              @for (i of [1, 2, 3]; track i) {
+                <tr><td colspan="5"><div class="esqueleto" style="height: 18px"></div></td></tr>
+              }
+            } @else {
+              @for (d of rows(); track d.id) {
+                <tr [attr.data-area]="areaFor(d.kind, d.name)">
+                  <td class="col-dato celda-fuerte" style="color: var(--area)">{{ d.codePrefix }}</td>
+                  <td>{{ d.name }}</td>
+                  <td class="muted">{{ kindLabel[d.kind] }}</td>
+                  <td class="col-num">{{ d.defaultServiceMinutes }}</td>
+                  <td class="col-acciones">
+                    @if (access.canCatalogWrite()) {
+                      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="edit(d)" title="Editar">
+                        <app-icon name="edit" [size]="15" />
+                      </button>
+                      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="askDelete(d, del)" title="Eliminar">
+                        <app-icon name="trash" [size]="15" />
+                      </button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5">
+                  <div class="vacio">
+                    <app-icon name="door" [size]="26" />
+                    <h4>Sin áreas</h4>
+                    <p>Esta sede no tiene áreas cargadas.</p>
+                  </div>
+                </td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+@if (editing(); as d) {
+  <div class="modal-scrim" (click)="cancel()"></div>
+  <div class="modal-flotante bloque" role="dialog" aria-label="Área" [attr.data-area]="areaFor(d.kind, d.name)">
+    <div class="bloque-head">
+      <span class="bloque-title"><app-icon name="door" /> {{ d.id == null ? 'Nueva área' : 'Editar área' }}</span>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="cancel()">
+        <app-icon name="close" [size]="15" />
+      </button>
+    </div>
+    <div class="bloque-body form-grid">
+      <div class="campo campo-ancho">
+        <label class="campo-label">Nombre<span class="req">*</span></label>
+        <input class="input" [(ngModel)]="d.name" />
+      </div>
+      <div class="campo">
+        <label class="campo-label">Prefijo<span class="req">*</span></label>
+        <input class="input dato" [(ngModel)]="d.codePrefix" maxlength="5" style="text-transform: uppercase" />
+      </div>
+      <div class="campo">
+        <label class="campo-label">Atención estimada (min)</label>
+        <input class="input" type="number" min="1" max="240" [(ngModel)]="d.defaultServiceMinutes" />
+      </div>
+      <div class="campo campo-ancho">
+        <label class="campo-label">Tipo de área</label>
+        <select class="select" [(ngModel)]="d.kind">
+          @for (k of kinds; track k) { <option [ngValue]="k">{{ kindLabel[k] }}</option> }
+        </select>
+        <p class="campo-hint">Determina el enrutamiento de derivaciones y la tinta de señalización.</p>
+      </div>
+    </div>
+    <div class="bloque-foot">
+      <button type="button" class="btn btn-ghost" (click)="cancel()">Cancelar</button>
+      <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving()">
+        @if (saving()) { <span class="btn-spin" aria-hidden="true"></span> Guardando… } @else { Guardar }
+      </button>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  #del
+  title="Eliminar área"
+  message="Se eliminará el área y sus puestos. Solo es posible si no tiene turnos asociados."
+  confirmLabel="Eliminar"
+  cancelLabel="Cancelar"
+  [danger]="true"
+  (confirmed)="doDelete()"
+/>

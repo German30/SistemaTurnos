@@ -1,0 +1,36 @@
+# =============================================================================
+# SistemaTurnos — frontend
+#
+#   docker compose up -d --build      ->  http://localhost:4300
+#
+# Levanta SOLO el frontend. Se usa cuando el backend (SistemaTurnos-Back) ya
+# corre por su cuenta (docker compose en su repo, o `dotnet run`).
+#
+# Por defecto reenvía /api y /hubs al backend que escucha en la MÁQUINA
+# ANFITRIONA: host.docker.internal es el nombre con el que un contenedor alcanza
+# a su anfitrión.
+#   - Backend con `dotnet run`  -> escucha en localhost:5080
+#   - Backend con su docker compose -> publica en localhost:5080
+# =============================================================================
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: turnos-web
+    environment:
+      # A dónde reenvía nginx todo lo que llegue a /api y /hubs.
+      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:5080}
+    ports:
+      # 4300 por fuera para no chocar con los otros fronts del portfolio.
+      - "${WEB_PORT:-4300}:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

@@ -1,0 +1,106 @@
+@host = http://localhost:5080
+@adminEmail = admin@tuclinica.com
+@adminPassword = ElegiUnaBuena123$
+
+### Health
+GET {{host}}/api/health
+
+### Bootstrap: primer usuario (SIN token, solo mientras staff_users esté vacía). Se crea como Admin.
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "fullName": "Admin Inicial", "email": "{{adminEmail}}", "password": "{{adminPassword}}" }
+
+### Login (guardá el accessToken en la variable @token)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "{{adminEmail}}", "password": "{{adminPassword}}" }
+
+###
+@token = {{login.response.body.accessToken}}
+
+### Alta de personal (ya requiere token de Admin)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "fullName": "Dra. Rossi", "email": "rossi@clinica.local", "password": "Passw0rd!", "role": "Doctor", "clinicId": 1 }
+
+### Personal (Admin): listar / filtrar
+GET {{host}}/api/staff?search=rossi&active=true
+Authorization: Bearer {{token}}
+
+### Personal (Admin): dar de baja (cierra sus sesiones)
+POST {{host}}/api/staff/3/deactivate
+Authorization: Bearer {{token}}
+
+### Cambiar la contraseña propia (cierra todas las sesiones)
+POST {{host}}/api/auth/change-password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "currentPassword": "ElegiUnaBuena123$", "newPassword": "OtraClaveMejor123$" }
+
+### Cerrar sesión (revoca el token actual)
+POST {{host}}/api/auth/logout
+Authorization: Bearer {{token}}
+
+### Cerrar todas las sesiones del usuario
+POST {{host}}/api/auth/logout-all
+Authorization: Bearer {{token}}
+
+### Áreas
+GET {{host}}/api/departments
+Authorization: Bearer {{token}}
+
+### Check-in walk-in (Recepción) -> área 2 (MED)
+POST {{host}}/api/check-in
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "method": "Document", "documentId": "30111222", "departmentId": 2, "priorityRequested": false }
+
+### Cola del área (motor de ponderación)
+GET {{host}}/api/queue/departments/2
+Authorization: Bearer {{token}}
+
+### Llamar siguiente -> puesto 3
+POST {{host}}/api/queue/departments/2/call-next
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "servicePointId": 3 }
+
+### Iniciar atención (journey 1)
+POST {{host}}/api/queue/journeys/1/start
+Authorization: Bearer {{token}}
+
+### Derivar a Laboratorio (3) y Farmacia (4)
+POST {{host}}/api/queue/tickets/1/derive
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "targetDepartmentIds": [3, 4], "notes": "Hemograma + entrega de receta" }
+
+### Farmacia: marcar en preparación (journey 2)
+POST {{host}}/api/pharmacy/journeys/2/preparing
+Authorization: Bearer {{token}}
+
+### Farmacia: receta lista
+POST {{host}}/api/pharmacy/journeys/2/ready
+Authorization: Bearer {{token}}
+
+### Pantalla pública de farmacia (anónimo)
+GET {{host}}/api/pharmacy/departments/4/public
+
+### Pantalla de sala de espera (anónimo, sin datos personales)
+GET {{host}}/api/displays/departments/2/waiting-room
+
+### Seguimiento del turno desde el celular (anónimo)
+GET {{host}}/api/tickets/track/MED-1
+
+### Reportes (Admin)
+GET {{host}}/api/reports/waiting-times
+Authorization: Bearer {{token}}

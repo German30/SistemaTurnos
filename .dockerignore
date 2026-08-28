@@ -1,0 +1,30 @@
+# Artefactos de build
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# IDE / editores
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+
+# Control de versiones
+.git/
+.gitattributes
+.gitignore
+
+# Docker
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+compose*.yml
+
+# Documentación y misceláneos
+**/*.md
+LICENSE
+
+# Secretos locales
+**/appsettings.*.local.json
+**/secrets.json
